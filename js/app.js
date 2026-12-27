@@ -15,7 +15,7 @@
   var SPOT = [[12, 86], [26, 92], [40, 84], [60, 92], [30, 56], [76, 84], [50, 32], [88, 58], [16, 66], [64, 66], [66, 14], [40, 22]];
   var COVER = { sky: [['day', '맑은 낮'], ['dusk', '노을'], ['night', '달밤'], ['pink', '분홍 아침'], ['snow', '눈 온 날']], hero: [['donkey', '당나귀'], ['rock', '바위'], ['lion', '사자'], ['pebble', '조약돌']], deco: ['⭐', '🌸', '🍓', '🦋', '❄️', '🎵', '💛', '🍂'] };
 
-  function fresh() { return { name: '', no: '', sec: 0, earned: 0, spent: 0, combo: 0, done: {}, ans: {}, text: {}, wrong: [], badges: [], items: [], gems: {}, idea: {}, lock: {}, story: { s1: '', s2: '', s3: '' }, check: {}, cover: { sky: 'day', hero: 'donkey', deco: ['⭐'] }, three: [], seen: {}, view: { p: 'start' } }; }
+  function fresh() { return { name: '', no: '', sec: 0, earned: 0, spent: 0, combo: 0, done: {}, ans: {}, text: {}, wrong: [], badges: [], items: [], gems: {}, idea: {}, lock: {}, story: { s1: '', s2: '', s3: '' }, check: {}, cover: { sky: 'day', hero: 'donkey', deco: ['⭐'] }, three: [], seen: {}, page: {}, big: false, view: { p: 'start' } }; }
   var S = load(), saveOk = true, drag = null, tickAt = Date.now(), readTimer = null, msg = null, retrySteps = null, lastBanner = '';
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && o.view) return Object.assign(fresh(), o); } catch (e) { /* 새로 시작 */ } return fresh(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch (e) { saveOk = false; } }
@@ -109,7 +109,7 @@
       '<p class="lead">바위가 된 실베스터를 구할 작가를 찾아요.<br>조약돌 8개를 모으고, 뒷이야기 책을 완성해요.</p>' +
       (has ? '<div class="cont"><p><b>' + esc(S.no) + '번 ' + esc(S.name) + '</b> 작가가 하던 이야기가 있어요.</p><button class="btn big" id="cont">이어서 하기</button><button class="btn ghost" data-reset>처음부터 다시</button></div>' :
         '<form id="sf"><label>번호<input id="no" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="예) 7"></label><label class="grow">이름<input id="nm" maxlength="10" autocomplete="off" placeholder="예) 김한글"></label><button class="btn big">시작하기</button><p id="serr" class="err" role="alert"></p></form>') +
-      '<ol class="how"><li><b>교과서</b>를 준비해요.</li><li>혼자, 조용히 해요.</li><li>막히면 <b>힌트</b>를 읽고 다시 해요.</li></ol></div></section>';
+      '<ol class="how"><li>' + (window.APP_STORY ? '이야기는 <b>화면에서</b> 읽어요.' : '<b>교과서</b>를 준비해요.') + '</li><li>혼자, 조용히 해요.</li><li>막히면 <b>힌트</b>를 읽고 다시 해요.</li></ol></div></section>';
     if (has) $('#cont').onclick = function () { go({ p: 'map' }); };
     else $('#sf').onsubmit = function (e) {
       e.preventDefault(); var n = $('#no').value.trim(), m = $('#nm').value.trim();
@@ -139,11 +139,12 @@
     var v = S.view, m = mission(v.m), st = steps(m); if (!st.length) return go({ p: 'map' }); if (v.s >= st.length) v.s = 0;
     var s = st[v.s], bonus = B.indexOf(m) >= 0, dn = !!S.done[s.id], last = v.s === st.length - 1;
     var r = R[s.type](s, dn);
-    main.innerHTML = '<section class="page mission"><div class="crumb"><span class="mname" style="--c:' + (m.color || '#3f8a5a') + '">' + (bonus ? m.icon + ' ' : (M.indexOf(m) + 1) + '. ') + m.name + '</span><ol class="dots">' +
+    main.innerHTML = '<section class="page mission"><div class="crumb"><span class="mname" style="--c:' + (m.color || '#3f8a5a') + '">' + (bonus ? m.icon + ' ' : (M.indexOf(m) + 1) + '. ') + m.name + '</span>' + (s.type !== 'read' && scenesRead().length ? '<button class="btn ghost" id="sb">📖 이야기 다시 보기</button>' : '') + '<ol class="dots">' +
       st.map(function (x, i) { var ok = S.done[x.id] || i <= v.s || (i && S.done[st[i - 1].id]); return '<li><button data-step="' + i + '" ' + (ok ? '' : 'disabled') + ' class="' + (S.done[x.id] ? 'd ' : '') + (i === v.s ? 'c' : '') + '" aria-label="' + (i + 1) + '번째 활동' + (S.done[x.id] ? ', 끝냈어요' : '') + '">' + (S.done[x.id] ? '✓' : i + 1) + '</button></li>'; }).join('') + '</ol></div>' +
       '<div class="card ' + (r.art ? 'two' : '') + ' t-' + s.type + '">' + (r.art ? '<div class="side">' + r.art + '</div>' : '') + '<div class="work"><h2>' + s.title + '</h2>' + (s.guide ? '<p class="guide">' + s.guide + '</p>' : '') + r.html + '<div id="fb">' + (msg ? fb(msg) : '') + '</div></div></div>' +
       '<div class="foot"><span id="why">' + (dn ? '' : r.need || '') + '</span><button class="btn big" id="next" ' + (dn ? '' : 'disabled') + '>' + (last ? (S.done['$fin' + m.id] ? '지도로 가기' : '미션 끝내기') : '다음') + '</button></div></section>';
     $('#next').onclick = function () { if (last) finish(m); else go({ p: 'm', m: m.id, s: v.s + 1 }); };
+    if ($('#sb')) $('#sb').onclick = openStory;
     if (r.bind) r.bind(main);
   }
   function fb(x) { return '<div class="fb ' + x[0] + '"><b>' + (x[0] === 'ok' ? '○ ' : x[0] === 'no' ? '△ ' : '💡 ') + x[1] + '</b>' + (x[2] ? '<span>' + x[2] + '</span>' : '') + '</div>'; }
@@ -180,15 +181,42 @@
 
   /* ── 활동 종류 ── */
   var R = {};
+  var STORY = window.APP_STORY;
+  function pagesOf(s) { // 원문이 있으면 원문을, 없으면 줄거리를 두 문단씩 보여 준다
+    if (STORY && STORY.scenes[s.id]) return STORY.scenes[s.id];
+    if (s.page) return [{ p: s.text }];
+    var o = []; for (var i = 0; i < s.text.length; i += 2) o.push({ p: s.text.slice(i, i + 2) }); return o;
+  }
+  function para(t, words) { var h = esc(t); (words || []).forEach(function (w) { h = h.replace(esc(w[0]), '<mark>' + esc(w[0]) + '</mark>'); }); return '<p>' + h + '</p>'; }
+  function scenesRead() { return M[0].steps.filter(function (s) { return s.type === 'read' && S.done[s.id] && STORY && STORY.scenes[s.id]; }); }
+  function openStory() {
+    var back = document.activeElement;
+    overlay.hidden = false;
+    overlay.innerHTML = '<div class="modal reader" role="dialog" aria-modal="true" aria-label="이야기 다시 보기"><div class="rh"><h2>' + STORY.title + '</h2><button class="btn" id="rx">닫기</button></div><div class="rbody story" tabindex="0">' + scenesRead().map(function (s) { return '<h3>' + s.title + '</h3>' + STORY.scenes[s.id].map(function (p) { return p.p.map(function (t) { return para(t); }).join(''); }).join(''); }).join('') + '<p class="src">' + STORY.by + ' · ' + STORY.source + '</p></div></div>';
+    function shut() { overlay.onkeydown = null; closeO(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
+    $('#rx').onclick = shut; overlay.onkeydown = function (e) { if (e.key === 'Escape') shut(); }; $('#rx').focus();
+  }
   R.read = function (s, dn) {
+    var full = !!(STORY && STORY.scenes[s.id]), P = pagesOf(s), n = P.length, i = Math.min(S.page[s.id] || 0, n - 1), pg = P[i], last = i === n - 1, seen = dn || i < (S.seen[s.id] || 0);
     return {
-      art: ART.scene(s.art), need: '',
-      html: (s.page ? '<div class="task"><b>① 교과서 ' + s.page + '를 마음속으로 읽어요.</b><b>② 아래 줄거리로 내용을 떠올려요.</b></div>' : '<div class="task"><b>아래 이야기를 마음속으로 천천히 읽어요.</b></div>') + '<div class="story">' + s.text.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' + (dn ? '' : '<button class="btn" id="rd" disabled></button>'),
+      art: ART.scene(s.art) + (pg.words ? '<div class="note words"><b>📘 낱말 도움</b>' + pg.words.map(function (w) { return '<p><mark>' + w[0] + '</mark> ' + w[1] + '</p>'; }).join('') + '</div>' : ''),
+      need: '끝까지 읽으면 다음으로 갈 수 있어요.',
+      html: (s.page && !full ? '<div class="task"><b>① 교과서 ' + s.page + '를 마음속으로 읽어요.</b><b>② 아래 줄거리로 내용을 떠올려요.</b></div>' : '<p class="tipline">마음속으로 천천히 읽어요.' + (pg.words ? ' 색칠한 낱말은 뜻이 나와 있어요.' : '') + '</p>') +
+        '<div class="story page-t ' + (S.big ? 'big' : '') + '" id="pt0">' + pg.p.map(function (t) { return para(t, pg.words); }).join('') + '</div>' +
+        '<div class="row pager">' + (i ? '<button class="btn ghost" id="rb">이전 쪽</button>' : '') + '<b>' + (i + 1) + ' / ' + n + '쪽</b>' + (dn && last ? '' : '<button class="btn" id="rd"></button>') + '<button class="btn ghost" id="rz" aria-pressed="' + !!S.big + '">' + (S.big ? '글자 작게' : '글자 크게') + '</button></div>' +
+        (full ? '<p class="src">' + STORY.title + ' · ' + STORY.by + ' · ' + STORY.source + ' ' + s.page.replace('까지', '') + '</p>' : ''),
       bind: function () {
-        var b = $('#rd'); if (!b) return; var left = C.readSeconds;
-        function t() { b.disabled = left > 0; b.textContent = left > 0 ? '천천히 읽어요 (' + left + '초)' : '다 읽었어요'; if (left-- <= 0) clearInterval(readTimer); }
+        function turn(k) { S.page[s.id] = k; msg = null; save(); render(); var c = $('.card'); if (c.getBoundingClientRect().top < 0) c.scrollIntoView(); say((k + 1) + '쪽'); }
+        $('#rz').onclick = function () { S.big = !S.big; save(); $('#pt0').classList.toggle('big', S.big); this.textContent = S.big ? '글자 작게' : '글자 크게'; this.setAttribute('aria-pressed', S.big); };
+        if (i) $('#rb').onclick = function () { turn(i - 1); };
+        var b = $('#rd'); if (!b) return; var left = seen ? 0 : C.readSeconds;
+        function t() { b.disabled = left > 0; b.textContent = left > 0 ? '천천히 읽어요 (' + left + '초)' : last ? '다 읽었어요' : '다음 쪽'; if (left-- <= 0) clearInterval(readTimer); }
         t(); readTimer = setInterval(t, 1000);
-        b.onclick = function () { complete(s, 5); tell('ok', '잘 읽었어요. 조약돌 5개를 얻었어요.', '“다음”을 눌러요.'); redraw(true); };
+        b.onclick = function () {
+          S.seen[s.id] = Math.max(S.seen[s.id] || 0, i + 1);
+          if (!last) return turn(i + 1);
+          complete(s, 5); tell('ok', '잘 읽었어요. 조약돌 5개를 얻었어요.', '“다음”을 눌러요.'); redraw(true);
+        };
       }
     };
   };
@@ -268,7 +296,7 @@
           if (!bad.length) { if (!a.tries) hit(); var p = a.tries ? 15 : 25; complete(s, p); tell('ok', '차례가 딱 맞아요! 조약돌 ' + p + '개를 얻었어요.', s.why); return redraw(true); }
           a.tries++; S.combo = 0;
           if (a.tries >= 3) { for (i = 0; i < n; i++) a.slot[i] = i; complete(s, 8); tell('hint', '알맞은 차례로 놓아 두었어요. 1번부터 읽어 봐요.', s.why); return redraw(true); }
-          bad.forEach(function (k) { delete a.slot[k]; }); tell('no', '카드 ' + bad.length + '장의 차례를 다시 생각해 봐요.', a.tries > 1 ? '교과서를 다시 펴고 일이 일어난 차례를 살펴봐요. 사자를 만나기 전에 무엇을 했나요?' : s.hint); save(); redraw();
+          bad.forEach(function (k) { delete a.slot[k]; }); tell('no', '카드 ' + bad.length + '장의 차례를 다시 생각해 봐요.', a.tries > 1 ? '이야기를 다시 보고 일이 일어난 차례를 살펴봐요. 사자를 만나기 전에 무엇을 했나요?' : s.hint); save(); redraw();
         };
       }
     };
@@ -439,7 +467,7 @@
     }
   });
   // 창이 떠 있는 동안 Tab이 뒤 화면으로 나가지 않게 한다
-  overlay.addEventListener('keydown', function (e) { if (e.key !== 'Tab') return; var f = $$('button', overlay).filter(function (x) { return !x.disabled && !x.hidden; }); if (!f.length) return e.preventDefault(); var i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); });
+  overlay.addEventListener('keydown', function (e) { if (e.key !== 'Tab') return; var f = $$('button,[tabindex="0"]', overlay).filter(function (x) { return !x.disabled && !x.hidden; }); if (!f.length) return e.preventDefault(); var i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); });
 
   if (S.name) S.view = { p: 'start' }; // 다른 학생의 기록을 바로 열지 않고 이름을 먼저 보여 준다
   render();

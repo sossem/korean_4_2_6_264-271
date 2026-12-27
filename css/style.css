@@ -49,6 +49,8 @@ input,textarea{width:100%;min-height:52px;padding:10px 14px;border:2px solid #8f
 .opt:active,.chipc:active{transform:scale(.99)}
 .fb{padding:12px 18px;border-radius:14px;display:grid;font-size:19px}.fb.ok{background:#d9efd3}.fb.no{background:#ffe6cf}.fb.hint{background:#dcebf7}
 .foot{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:14px}#why{color:var(--soft);font-weight:700}
+.page-t{padding:16px 22px;border-radius:14px;background:#f8f1df;font-size:21px;line-height:1.9}.page-t.big{font-size:26px}.page-t p{text-wrap:pretty}mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}.words p{line-height:1.5}.src{font-size:16px;color:var(--soft)}
+.modal.reader{max-width:860px;text-align:left;justify-items:stretch;padding:20px 26px}.rh{display:flex;justify-content:space-between;align-items:center;gap:12px}.rbody{max-height:calc(100dvh - 170px);overflow:auto;padding:4px 14px 14px;background:#f8f1df;border-radius:14px}.rbody h3{margin-top:14px;color:var(--red-d);font-size:20px}.crumb #sb{margin-left:auto}
 /* 붙이기 */
 .tipline{color:var(--soft)}.sortw{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}.zones{display:grid;gap:10px}.sortw.many .zones{grid-template-columns:repeat(3,minmax(0,1fr))}.sortw.many{grid-template-columns:1fr}
 .zone{border:2px dashed #7f9f95;border-radius:16px;background:#f0f6f2;padding:10px 14px}.one .zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;min-height:84px}.many .zone{min-height:150px}.many .zl{font-weight:700;margin-bottom:8px}.zd{display:grid;gap:8px}
